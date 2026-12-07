@@ -1,0 +1,60 @@
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+
+# Persistent browser profiles (NEVER commit session cookies or profiles)
+storage/browser_profiles/
+storage/browser_profiles/**
+
+# Generated local media and model weights
+storage/generated_videos/*
+!storage/generated_videos/.gitkeep
+storage/audio/*
+!storage/audio/.gitkeep
+storage/subtitles/*
+!storage/subtitles/.gitkeep
+storage/final_videos/*
+!storage/final_videos/.gitkeep
+storage/bgm/*
+!storage/bgm/.gitkeep
+storage/models/*
+!storage/models/.gitkeep
+media/audio/*
+media/final/*
+media/generated/*
+media/temp/*
+tools/whisper/*.bin
+tools/whisper/*.exe
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+apps/api/vaipo.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / Frontend
+node_modules/
+apps/web/dist/
+apps/web/.vite/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

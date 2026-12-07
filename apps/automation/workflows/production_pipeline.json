@@ -1,0 +1,330 @@
+{
+  "name": "Virtual AI Production Office — Full Video Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vaipo-production",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "node-webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [160, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.headers['x-webhook-secret'] }}",
+              "operation": "equal",
+              "value2": "={{ $env.N8N_WEBHOOK_SECRET }}"
+            }
+          ]
+        }
+      },
+      "id": "node-verify-secret",
+      "name": "Verify Webhook Secret",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [380, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/production/jobs/' + $json.body.job_id }}",
+        "options": {}
+      },
+      "id": "node-validate-job",
+      "name": "Validate Production Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [620, 220]
+    },
+    {
+      "parameters": {
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/system/status' }}",
+        "options": {}
+      },
+      "id": "node-load-config",
+      "name": "Load Production Configuration",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [860, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/webhooks/n8n' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Webhook-Secret", "value": "={{ $env.N8N_WEBHOOK_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'stage_planning', job_id: $('Validate Production Job').item.json.id, status: 'planning', production_stage: 'planning', progress: 10, agent_id: 'ai-director', agent_status: 'processing', current_task: 'AI Planning & storyboard' }) }}"
+      },
+      "id": "node-ai-planning",
+      "name": "AI Planning",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/webhooks/n8n' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Webhook-Secret", "value": "={{ $env.N8N_WEBHOOK_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'stage_script', job_id: $('Validate Production Job').item.json.id, status: 'script_generation', production_stage: 'script_generation', progress: 22, agent_id: 'script-agent', agent_status: 'processing', current_task: 'Drafting narration script' }) }}"
+      },
+      "id": "node-generate-script",
+      "name": "Generate Script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/webhooks/n8n' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Webhook-Secret", "value": "={{ $env.N8N_WEBHOOK_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'stage_muse_video', job_id: $('Validate Production Job').item.json.id, status: 'video_generation', production_stage: 'video_generation', progress: 42, agent_id: 'muse-ai', agent_status: 'processing', current_task: 'Muse AI video generation' }) }}"
+      },
+      "id": "node-muse-video",
+      "name": "Generate Muse AI Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/webhooks/n8n' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Webhook-Secret", "value": "={{ $env.N8N_WEBHOOK_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'stage_tts', job_id: $('Validate Production Job').item.json.id, status: 'voice_generation', production_stage: 'voice_generation', progress: 58, agent_id: 'voice-agent', agent_status: 'processing', current_task: 'Synthesizing local TTS audio' }) }}"
+      },
+      "id": "node-local-tts",
+      "name": "Generate Local TTS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1820, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/webhooks/n8n' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Webhook-Secret", "value": "={{ $env.N8N_WEBHOOK_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'stage_whisper', job_id: $('Validate Production Job').item.json.id, status: 'subtitle_generation', production_stage: 'subtitle_generation', progress: 70, agent_id: 'subtitle-agent', agent_status: 'processing', current_task: 'Generating Whisper SRT captions' }) }}"
+      },
+      "id": "node-whisper-subtitles",
+      "name": "Generate Whisper Subtitles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2060, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/webhooks/n8n' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Webhook-Secret", "value": "={{ $env.N8N_WEBHOOK_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'stage_ffmpeg', job_id: $('Validate Production Job').item.json.id, status: 'rendering', production_stage: 'rendering', progress: 84, agent_id: 'video-team', agent_status: 'processing', current_task: 'FFmpeg render + ducking + subtitles' }) }}"
+      },
+      "id": "node-ffmpeg-render",
+      "name": "FFmpeg Rendering",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2300, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/webhooks/n8n' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Webhook-Secret", "value": "={{ $env.N8N_WEBHOOK_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'stage_qa_pending', job_id: $('Validate Production Job').item.json.id, status: 'qa_pending', production_stage: 'qa_pending', progress: 90, agent_id: 'qa-team', agent_status: 'active', current_task: 'QA validation complete — awaiting human approval' }) }}"
+      },
+      "id": "node-qa-validation",
+      "name": "QA Validation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2540, 220]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "options": {}
+      },
+      "id": "node-human-approval",
+      "name": "Human Approval",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [2780, 220]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.decision || $json.decision }}",
+              "operation": "equal",
+              "value2": "approved"
+            }
+          ]
+        }
+      },
+      "id": "node-approval-gate",
+      "name": "Approval Gate Check",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [3000, 220]
+    },
+    {
+      "parameters": {
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/distribution/jobs' }}",
+        "options": {}
+      },
+      "id": "node-distribution-queue",
+      "name": "Distribution Queue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3240, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/webhooks/n8n' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Webhook-Secret", "value": "={{ $env.N8N_WEBHOOK_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'distribution_ready', job_id: $('Validate Production Job').item.json.id, agent_id: 'youtube-bot', agent_status: 'active', current_task: 'Upload worker ready for operator confirmation' }) }}"
+      },
+      "id": "node-upload-worker",
+      "name": "Upload Worker",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3480, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.VAIPO_API_BASE_URL || 'http://host.docker.internal:8000') + '/api/v1/webhooks/n8n' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Webhook-Secret", "value": "={{ $env.N8N_WEBHOOK_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'notify_frontend', job_id: $('Validate Production Job').item.json.id, agent_id: 'bot-status', agent_status: 'active', current_task: 'Workflow synced to 3D office' }) }}"
+      },
+      "id": "node-notify-frontend",
+      "name": "Update Database and Notify Frontend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3720, 140]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{ "node": "Verify Webhook Secret", "type": "main", "index": 0 }]]
+    },
+    "Verify Webhook Secret": {
+      "main": [[{ "node": "Validate Production Job", "type": "main", "index": 0 }], []]
+    },
+    "Validate Production Job": {
+      "main": [[{ "node": "Load Production Configuration", "type": "main", "index": 0 }]]
+    },
+    "Load Production Configuration": {
+      "main": [[{ "node": "AI Planning", "type": "main", "index": 0 }]]
+    },
+    "AI Planning": {
+      "main": [[{ "node": "Generate Script", "type": "main", "index": 0 }]]
+    },
+    "Generate Script": {
+      "main": [[{ "node": "Generate Muse AI Video", "type": "main", "index": 0 }]]
+    },
+    "Generate Muse AI Video": {
+      "main": [[{ "node": "Generate Local TTS", "type": "main", "index": 0 }]]
+    },
+    "Generate Local TTS": {
+      "main": [[{ "node": "Generate Whisper Subtitles", "type": "main", "index": 0 }]]
+    },
+    "Generate Whisper Subtitles": {
+      "main": [[{ "node": "FFmpeg Rendering", "type": "main", "index": 0 }]]
+    },
+    "FFmpeg Rendering": {
+      "main": [[{ "node": "QA Validation", "type": "main", "index": 0 }]]
+    },
+    "QA Validation": {
+      "main": [[{ "node": "Human Approval", "type": "main", "index": 0 }]]
+    },
+    "Human Approval": {
+      "main": [[{ "node": "Approval Gate Check", "type": "main", "index": 0 }]]
+    },
+    "Approval Gate Check": {
+      "main": [[{ "node": "Distribution Queue", "type": "main", "index": 0 }], []]
+    },
+    "Distribution Queue": {
+      "main": [[{ "node": "Upload Worker", "type": "main", "index": 0 }]]
+    },
+    "Upload Worker": {
+      "main": [[{ "node": "Update Database and Notify Frontend", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "vaipo-workflow-v1"
+}

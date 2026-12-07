@@ -1,0 +1,51 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: vaipo-n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${N8N_HOST_PORT:-5678}:5678"
+    environment:
+      - N8N_HOST=127.0.0.1
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://127.0.0.1:${N8N_HOST_PORT:-5678}/
+      - GENERIC_TIMEZONE=UTC
+      - N8N_WEBHOOK_SECRET=${N8N_WEBHOOK_SECRET:-replace-me-local-secret}
+      - VAIPO_API_BASE_URL=http://host.docker.internal:${APP_PORT:-8000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./apps/automation/workflows:/workflows:ro
+
+  # Optional PostgreSQL database (enable with: docker compose --profile postgres up -d)
+  postgres:
+    image: postgres:16-alpine
+    container_name: vaipo-postgres
+    profiles: ["postgres"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-vaipo}
+      - POSTGRES_USER=${POSTGRES_USER:-vaipo}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-vaipo-local-dev}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Optional local Redis queue (enable with: docker compose --profile redis up -d)
+  redis:
+    image: redis:7-alpine
+    container_name: vaipo-redis
+    profiles: ["redis"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  n8n_data:
+  postgres_data:
+  redis_data:

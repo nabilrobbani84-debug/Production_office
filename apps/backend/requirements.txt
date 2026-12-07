@@ -1,0 +1,2 @@
+# Active backend dependencies live in apps/api/requirements.txt
+-r ../api/requirements.txt

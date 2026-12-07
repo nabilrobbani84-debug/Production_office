@@ -1,0 +1,16 @@
+# Optional local neural TTS & Whisper Python dependencies (100% free & local)
+# Note: The default Windows installation works immediately with built-in Windows SAPI5
+# without needing these extra packages.
+#
+# Apache-2.0 open-weight local neural TTS (Kokoro-82M):
+#   https://github.com/hexgrad/kokoro
+# kokoro>=0.9.2
+# soundfile>=0.12.1
+#
+# MIT-licensed fast local Whisper (GPU CUDA or CPU int8):
+#   https://github.com/SYSTRAN/faster-whisper
+# faster-whisper>=1.1.0
+#
+# Optional Playwright local browser uploader (Apache-2.0):
+#   https://github.com/microsoft/playwright
+# playwright>=1.49.0
