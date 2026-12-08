@@ -247,3 +247,162 @@ class ScheduledTask(Base):
         onupdate=utcnow,
         nullable=False,
     )
+
+
+class AgentProfile(Base):
+    __tablename__ = "agent_profiles"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("prf"))
+    agent_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("office_agents.id", ondelete="CASCADE"),
+        unique=True,
+        index=True,
+        nullable=False,
+    )
+    display_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    department: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    role: Mapped[str] = mapped_column(String(128), nullable=False)
+    personality_config: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    avatar_url: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    is_active: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+
+
+class Conversation(Base):
+    __tablename__ = "conversations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("cnv"))
+    conversation_type: Mapped[str] = mapped_column(String(32), default="team", index=True, nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    related_task_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    source_kind: Mapped[str] = mapped_column(String(32), default="confirmed_production", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utcnow,
+        onupdate=utcnow,
+        nullable=False,
+    )
+
+    participants: Mapped[list["ConversationParticipant"]] = relationship(
+        "ConversationParticipant",
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+    )
+    messages: Mapped[list["Message"]] = relationship(
+        "Message",
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+    )
+
+
+class ConversationParticipant(Base):
+    __tablename__ = "conversation_participants"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("cpt"))
+    conversation_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("conversations.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    agent_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    participant_role: Mapped[str] = mapped_column(String(32), default="member", nullable=False)
+    joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    conversation: Mapped["Conversation"] = relationship("Conversation", back_populates="participants")
+
+
+class Message(Base):
+    __tablename__ = "messages"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("msg"))
+    conversation_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("conversations.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    sender_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    receiver_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    department_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    message_type: Mapped[str] = mapped_column(String(48), default="work_discussion", nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    related_task_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    context_ref: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), default="delivered", nullable=False)
+    priority: Mapped[str] = mapped_column(String(16), default="normal", nullable=False)
+    source_kind: Mapped[str] = mapped_column(String(32), default="confirmed_production", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True, nullable=False)
+
+    conversation: Mapped["Conversation"] = relationship("Conversation", back_populates="messages")
+
+
+class Meeting(Base):
+    __tablename__ = "meetings"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("mtg"))
+    conversation_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    agenda: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="in_progress", index=True, nullable=False)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    participants: Mapped[list["MeetingParticipant"]] = relationship(
+        "MeetingParticipant",
+        back_populates="meeting",
+        cascade="all, delete-orphan",
+    )
+    action_items: Mapped[list["MeetingActionItem"]] = relationship(
+        "MeetingActionItem",
+        back_populates="meeting",
+        cascade="all, delete-orphan",
+    )
+
+
+class MeetingParticipant(Base):
+    __tablename__ = "meeting_participants"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("mpt"))
+    meeting_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("meetings.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    agent_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    attendance_status: Mapped[str] = mapped_column(String(32), default="attending", nullable=False)
+
+    meeting: Mapped["Meeting"] = relationship("Meeting", back_populates="participants")
+
+
+class MeetingActionItem(Base):
+    __tablename__ = "meeting_action_items"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("act"))
+    meeting_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("meetings.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    assigned_agent_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    task_description: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="open", nullable=False)
+    deadline: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    meeting: Mapped["Meeting"] = relationship("Meeting", back_populates="action_items")
+
+
+class AgentActivity(Base):
+    __tablename__ = "agent_activities"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("log"))
+    agent_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    activity_type: Mapped[str] = mapped_column(String(48), index=True, nullable=False)
+    related_task_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

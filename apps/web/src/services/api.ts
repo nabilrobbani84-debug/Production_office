@@ -1,5 +1,8 @@
 import type {
   AspectRatio,
+  CollabConversation,
+  CollabMeeting,
+  CollabMessage,
   Department,
   DistributionAccount,
   DistributionJob,
@@ -253,4 +256,70 @@ export const api = {
       whisper: { provider: string; model: string };
       recent_logs: string[];
     }>("/api/v1/diagnostics"),
+
+  // Multi-Agent Collaboration APIs
+  getConversations: (params?: { conversation_type?: string; agent_id?: string; q?: string }) => {
+    const sp = new URLSearchParams();
+    if (params?.conversation_type) sp.set("conversation_type", params.conversation_type);
+    if (params?.agent_id) sp.set("agent_id", params.agent_id);
+    if (params?.q) sp.set("q", params.q);
+    const qs = sp.toString();
+    return request<CollabConversation[]>(`/api/v1/collaboration/conversations${qs ? `?${qs}` : ""}`);
+  },
+  getMessages: (params?: { q?: string; agent_id?: string; department_id?: string; limit?: number }) => {
+    const sp = new URLSearchParams();
+    if (params?.q) sp.set("q", params.q);
+    if (params?.agent_id) sp.set("agent_id", params.agent_id);
+    if (params?.department_id) sp.set("department_id", params.department_id);
+    if (params?.limit) sp.set("limit", String(params.limit));
+    const qs = sp.toString();
+    return request<CollabMessage[]>(`/api/v1/collaboration/messages${qs ? `?${qs}` : ""}`);
+  },
+  sendUserChat: (payload: { target_agent_id: string; content: string; related_task_id?: string }) =>
+    request<{
+      conversation_id: string;
+      user_message: CollabMessage;
+      agent_reply: CollabMessage;
+    }>("/api/v1/collaboration/chat", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  startDiscussion: (payload: {
+    sender_id: string;
+    receiver_id: string;
+    topic: string;
+    related_task_id?: string;
+  }) =>
+    request<{ conversation: CollabConversation; messages: CollabMessage[] }>(
+      "/api/v1/collaboration/discussions",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+  getMeetings: () => request<CollabMeeting[]>("/api/v1/collaboration/meetings"),
+  startMeeting: (payload: {
+    title: string;
+    agenda: string;
+    participant_ids: string[];
+    related_task_id?: string;
+  }) =>
+    request<{ meeting: CollabMeeting; messages: CollabMessage[] }>(
+      "/api/v1/collaboration/meetings/start",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+  getCollabSettings: () => request<{ ambient_enabled: boolean }>("/api/v1/collaboration/settings"),
+  updateCollabSettings: (ambient_enabled: boolean) =>
+    request<{ ambient_enabled: boolean }>("/api/v1/collaboration/settings", {
+      method: "PUT",
+      body: JSON.stringify({ ambient_enabled }),
+    }),
+  triggerAmbientPulse: () =>
+    request<{ triggered: boolean; messages?: CollabMessage[] }>(
+      "/api/v1/collaboration/ambient/pulse",
+      { method: "POST" }
+    ),
 };

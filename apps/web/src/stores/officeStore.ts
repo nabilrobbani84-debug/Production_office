@@ -1,6 +1,10 @@
 import { create } from "zustand";
 import { getStoredToken, setStoredToken } from "../services/api";
 import type {
+  AgentSocialSnapshot,
+  CollabConversation,
+  CollabMeeting,
+  CollabMessage,
   Department,
   DistributionAccount,
   DistributionJob,
@@ -52,6 +56,19 @@ interface OfficeState {
   cameraFocusTarget: [number, number, number] | null;
   hoveredAgentId: string | null;
 
+  // Collaboration, Social States & Speech Bubbles
+  messages: CollabMessage[];
+  conversations: CollabConversation[];
+  meetings: CollabMeeting[];
+  agentSocialStates: Record<string, AgentSocialSnapshot>;
+  activeBubbleAgentIds: string[];
+  teamChatOpen: boolean;
+  activeConversationId: string | null;
+  unreadMessageCount: number;
+  audioMuted: boolean;
+  audioVolume: number;
+  ambientEnabled: boolean;
+
   // Notifications
   toasts: ToastItem[];
 
@@ -88,6 +105,19 @@ interface OfficeState {
   setReducedMotion: (reduced: boolean) => void;
   setHoveredAgentId: (id: string | null) => void;
   triggerCameraReset: () => void;
+
+  setMessages: (messages: CollabMessage[]) => void;
+  appendMessage: (msg: CollabMessage) => void;
+  setConversations: (conversations: CollabConversation[]) => void;
+  setMeetings: (meetings: CollabMeeting[]) => void;
+  upsertMeeting: (meeting: CollabMeeting) => void;
+  updateAgentSocialState: (snap: AgentSocialSnapshot) => void;
+  setAllSocialStates: (states: Record<string, AgentSocialSnapshot>) => void;
+  setTeamChatOpen: (open: boolean) => void;
+  setActiveConversationId: (id: string | null) => void;
+  setAudioMuted: (muted: boolean) => void;
+  setAudioVolume: (volume: number) => void;
+  setAmbientEnabled: (enabled: boolean) => void;
 
   addToast: (toast: Omit<ToastItem, "id">) => void;
   dismissToast: (id: string) => void;
@@ -130,6 +160,18 @@ export const useOfficeStore = create<OfficeState>((set) => ({
   cameraResetTrigger: 0,
   cameraFocusTarget: null,
   hoveredAgentId: null,
+
+  messages: [],
+  conversations: [],
+  meetings: [],
+  agentSocialStates: {},
+  activeBubbleAgentIds: [],
+  teamChatOpen: false,
+  activeConversationId: null,
+  unreadMessageCount: 0,
+  audioMuted: true,
+  audioVolume: 0.7,
+  ambientEnabled: true,
 
   toasts: [],
 
@@ -204,6 +246,46 @@ export const useOfficeStore = create<OfficeState>((set) => ({
       cameraResetTrigger: s.cameraResetTrigger + 1,
       cameraFocusTarget: null,
     })),
+
+  setMessages: (messages) => set({ messages }),
+  appendMessage: (msg) =>
+    set((state) => {
+      if (state.messages.some((m) => m.id === msg.id)) return state;
+      const next = [...state.messages.slice(-119), msg];
+      return {
+        messages: next,
+        unreadMessageCount: state.teamChatOpen ? 0 : state.unreadMessageCount + 1,
+      };
+    }),
+  setConversations: (conversations) => set({ conversations }),
+  setMeetings: (meetings) => set({ meetings }),
+  upsertMeeting: (meeting) =>
+    set((state) => {
+      const idx = state.meetings.findIndex((m) => m.id === meeting.id);
+      const next =
+        idx >= 0 ? state.meetings.map((m, i) => (i === idx ? meeting : m)) : [meeting, ...state.meetings];
+      return { meetings: next };
+    }),
+  updateAgentSocialState: (snap) =>
+    set((state) => {
+      const nextStates = {
+        ...state.agentSocialStates,
+        [snap.agent_id]: { ...state.agentSocialStates[snap.agent_id], ...snap, updated_at: Date.now() },
+      };
+      // Maintain max 3 concurrent visible speech bubbles prioritized by recency
+      let bubbles = state.activeBubbleAgentIds.filter((id) => id !== snap.agent_id);
+      if (snap.speech_text || snap.social_state === "TYPING") {
+        bubbles = [...bubbles, snap.agent_id].slice(-3);
+      }
+      return { agentSocialStates: nextStates, activeBubbleAgentIds: bubbles };
+    }),
+  setAllSocialStates: (states) => set({ agentSocialStates: states }),
+  setTeamChatOpen: (teamChatOpen) =>
+    set((s) => ({ teamChatOpen, unreadMessageCount: teamChatOpen ? 0 : s.unreadMessageCount })),
+  setActiveConversationId: (activeConversationId) => set({ activeConversationId }),
+  setAudioMuted: (audioMuted) => set({ audioMuted }),
+  setAudioVolume: (audioVolume) => set({ audioVolume }),
+  setAmbientEnabled: (ambientEnabled) => set({ ambientEnabled }),
 
   addToast: (toast) => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;

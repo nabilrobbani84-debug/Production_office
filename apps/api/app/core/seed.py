@@ -316,3 +316,7 @@ def seed_initial_data(db: Session) -> None:
             db.add(ProjectTemplate(**tpl))
 
     db.commit()
+
+    from app.services.collaboration.agent_registry import seed_agent_profiles
+
+    seed_agent_profiles(db)

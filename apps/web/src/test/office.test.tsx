@@ -3,6 +3,8 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { FloatingTag } from "../components/office/FloatingTag";
 import { QAComputer } from "../components/office/QAComputer";
+import { SpeechBubble3D } from "../components/office/SpeechBubble3D";
+import { TeamChatPanel } from "../components/collaboration/TeamChatPanel";
 import { JobDetailsPanel } from "../components/production/JobDetailsPanel";
 import { TopBar } from "../components/dashboard/TopBar";
 import { VirtualOffice } from "../components/office/VirtualOffice";
@@ -206,5 +208,50 @@ describe("Virtual AI Production Office Frontend", () => {
       expect(spy).toHaveBeenCalledWith("job-qa-99");
     });
     expect(useOfficeStore.getState().qaComputerState).toBe("submitted");
+  });
+
+  it("TEST 10: renders SpeechBubble3D and focuses camera on agent when clicking a chat message", () => {
+    render(
+      <SpeechBubble3D
+        agentName="Script Agent"
+        accentColor="#818cf8"
+        text="Subtitle Agent, naskah sudah selesai."
+        sourceKind="confirmed_production"
+      />
+    );
+    expect(screen.getByText(/Subtitle Agent, naskah sudah selesai/i)).toBeInTheDocument();
+
+    useOfficeStore.setState({
+      teamChatOpen: true,
+      selectedDepartmentId: null,
+      selectedAgentId: null,
+      cameraFocusTarget: null,
+      messages: [
+        {
+          id: "msg-test-10",
+          conversation_id: "cnv-1",
+          sender_id: "qa-team",
+          sender_name: "QA Team",
+          sender_color: "#f59e0b",
+          receiver_id: "video-team",
+          receiver_name: "Video Team",
+          department_id: "qa",
+          message_type: "revision_request",
+          content: "Video Team, mohon cek timing subtitle awal.",
+          status: "delivered",
+          priority: "high",
+          source_kind: "confirmed_production",
+          created_at: new Date().toISOString(),
+        },
+      ],
+    });
+
+    render(<TeamChatPanel />);
+    const msgBtn = screen.getByText(/Video Team, mohon cek timing subtitle awal/i);
+    fireEvent.click(msgBtn);
+
+    expect(useOfficeStore.getState().selectedDepartmentId).toBe("qa");
+    expect(useOfficeStore.getState().selectedAgentId).toBe("qa-team");
+    expect(useOfficeStore.getState().cameraFocusTarget).toEqual([0.1, 0.25, 2.3]);
   });
 });

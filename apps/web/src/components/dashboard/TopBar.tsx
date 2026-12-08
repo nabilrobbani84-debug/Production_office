@@ -4,6 +4,7 @@ import {
   Cpu,
   Film,
   LogOut,
+  MessageSquare,
   Plus,
   RotateCcw,
   Settings,
@@ -30,6 +31,9 @@ export const TopBar: React.FC = () => {
   const setCreateJobModalOpen = useOfficeStore((s) => s.setCreateJobModalOpen);
   const setSettingsModalOpen = useOfficeStore((s) => s.setSettingsModalOpen);
   const setPersonalHubOpen = useOfficeStore((s) => s.setPersonalHubOpen);
+  const teamChatOpen = useOfficeStore((s) => s.teamChatOpen);
+  const setTeamChatOpen = useOfficeStore((s) => s.setTeamChatOpen);
+  const unreadMessageCount = useOfficeStore((s) => s.unreadMessageCount);
   const setAuthModalOpen = useOfficeStore((s) => s.setAuthModalOpen);
   const setAuth = useOfficeStore((s) => s.setAuth);
   const setActiveDockTab = useOfficeStore((s) => s.setActiveDockTab);
@@ -116,6 +120,25 @@ export const TopBar: React.FC = () => {
         >
           <Plus className="h-3.5 w-3.5" />
           <span>New Job</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setTeamChatOpen(!teamChatOpen)}
+          className={`relative inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs transition ${
+            teamChatOpen
+              ? "border-amber-400 bg-amber-500/20 text-amber-200"
+              : "border-slate-700 bg-[#0b172e] text-slate-200 hover:border-amber-400"
+          }`}
+          title="Team Chat, Multi-Agent Discussions & Meetings"
+        >
+          <MessageSquare className="h-3.5 w-3.5 text-amber-400" />
+          <span className="hidden sm:inline">Team Chat</span>
+          {unreadMessageCount > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-500 px-1 text-[9px] font-bold text-white">
+              {unreadMessageCount}
+            </span>
+          )}
         </button>
 
         <button

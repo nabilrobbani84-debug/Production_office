@@ -176,3 +176,80 @@ export interface ToastItem {
   title: string;
   message: string;
 }
+
+export type CharacterSocialState =
+  | "IDLE"
+  | "WALKING"
+  | "WORKING"
+  | "TALKING"
+  | "LISTENING"
+  | "THINKING"
+  | "TYPING"
+  | "DISCUSSING"
+  | "PRESENTING"
+  | "CELEBRATING"
+  | "ERROR_REVIEW";
+
+export interface AgentSocialSnapshot {
+  agent_id: string;
+  social_state: CharacterSocialState;
+  target_agent_id?: string | null;
+  target_position?: [number, number, number] | null;
+  speech_text?: string | null;
+  conversation_id?: string | null;
+  source_kind?: string;
+  updated_at?: number;
+}
+
+export interface CollabMessage {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  sender_name: string;
+  sender_color: string;
+  receiver_id?: string | null;
+  receiver_name?: string | null;
+  department_id?: string | null;
+  message_type: string;
+  content: string;
+  related_task_id?: string | null;
+  context_ref?: string | null;
+  status: string;
+  priority: string;
+  source_kind: "confirmed_production" | "user_directed" | "meeting" | "ai_discussion" | "ambient" | string;
+  created_at: string;
+}
+
+export interface CollabConversation {
+  id: string;
+  conversation_type: string;
+  title: string;
+  related_task_id?: string | null;
+  source_kind: string;
+  participants: string[];
+  message_count: number;
+  last_message?: CollabMessage | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MeetingActionItem {
+  id: string;
+  assigned_agent_id: string;
+  task_description: string;
+  status: string;
+  deadline?: string | null;
+}
+
+export interface CollabMeeting {
+  id: string;
+  conversation_id?: string | null;
+  title: string;
+  agenda: string;
+  status: string;
+  started_at: string;
+  ended_at?: string | null;
+  summary?: string | null;
+  participants: Array<{ agent_id: string; attendance_status: string }>;
+  action_items: MeetingActionItem[];
+}

@@ -30,6 +30,7 @@ from app.schemas.schemas import (
     QADecisionPayload,
     QARequestPayload,
 )
+from app.services.collaboration.conversation_manager import emit_qa_decision
 from app.services.n8n_client import n8n_client
 from app.services.qa.validator import QAValidator
 from app.websocket.manager import ws_manager
@@ -370,6 +371,7 @@ async def approve_job(
             "agent_updated",
             OfficeAgentOut.from_orm_agent(qa_agent).model_dump(mode="json"),
         )
+    await emit_qa_decision(job.id, job.title, approved=True, platforms=platforms, notes=payload.notes)
 
     return {
         "job": job_out.model_dump(mode="json"),
@@ -431,6 +433,8 @@ async def reject_job(
         "approval_updated",
         ApprovalOut.model_validate(approval).model_dump(mode="json"),
     )
+    platforms = json.loads(job.target_platforms) if job.target_platforms else ["youtube"]
+    await emit_qa_decision(job.id, job.title, approved=False, platforms=platforms, notes=approval.notes)
     return {
         "job": job_out.model_dump(mode="json"),
         "approval": ApprovalOut.model_validate(approval).model_dump(mode="json"),

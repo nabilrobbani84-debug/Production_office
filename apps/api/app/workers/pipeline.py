@@ -19,6 +19,12 @@ from app.models.entities import (
     ProductionJob,
 )
 from app.schemas.schemas import OfficeAgentOut, ProductionJobOut
+from app.services.collaboration.conversation_manager import (
+    emit_pipeline_briefing,
+    emit_render_ready_for_qa,
+    emit_script_completed,
+    emit_voice_and_subtitle_handoff,
+)
 from app.services.ffmpeg.renderer import FFmpegRenderer, RenderConfig
 from app.services.gemini.adapter import get_planning_provider
 from app.services.monitoring.hardware import GPUWorkloadSlot
@@ -161,6 +167,7 @@ async def run_production_pipeline(job_id: str) -> None:
         if _check_cancelled(db, job_id):
             return
         await _update_job_stage(db, job, "planning", f"Planning '{job.title}'")
+        await emit_pipeline_briefing(job.id, job.title)
         planner = get_planning_provider()
         plan_result = await planner.create_plan_and_script(
             title=job.title,
@@ -181,6 +188,7 @@ async def run_production_pipeline(job_id: str) -> None:
         script_path = storage / "subtitles" / f"{job.id}_script.txt"
         script_path.write_text(job.script, encoding="utf-8")
         _upsert_asset(db, job.id, "script", script_path, "text/plain")
+        await emit_script_completed(job.id, job.title, len(job.script.split()))
         await asyncio.sleep(0.2)
 
         # 3. Muse AI Video Generation (mock-safe by default)
@@ -228,6 +236,7 @@ async def run_production_pipeline(job_id: str) -> None:
             )
         subtitle_path = Path(generated_srt)
         _upsert_asset(db, job.id, "subtitles", subtitle_path, "application/x-subrip")
+        await emit_voice_and_subtitle_handoff(job.id, job.title)
 
         # 6. FFmpeg Rendering (Video + Voice + Ducked BGM + Burned-in SRT)
         if _check_cancelled(db, job_id):
@@ -259,6 +268,7 @@ async def run_production_pipeline(job_id: str) -> None:
             target_platforms=platforms,
         )
         job.qa_report = json.dumps(qa_report)
+        await emit_render_ready_for_qa(job.id, job.title, bool(qa_report["passed"]), qa_report.get("errors", []))
 
         if not qa_report["passed"]:
             job.error_message = "; ".join(qa_report["errors"]) or "QA validation failed."

@@ -1,4 +1,5 @@
 import React from "react";
+import { TeamChatPanel } from "../components/collaboration/TeamChatPanel";
 import { BottomControlPanel } from "../components/dashboard/BottomControlPanel";
 import { DepartmentPanel } from "../components/dashboard/DepartmentPanel";
 import { TopBar } from "../components/dashboard/TopBar";
@@ -107,6 +108,7 @@ export const OfficePage: React.FC = () => {
       <TopBar />
       <DepartmentPanel />
       <JobDetailsPanel />
+      <TeamChatPanel />
       <BottomControlPanel />
       <CreateJobModal />
       <OperatorAuthModal />

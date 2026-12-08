@@ -1,8 +1,16 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../services/api";
+import { voiceQueue } from "../services/voiceQueue";
 import { useOfficeStore } from "../stores/officeStore";
-import type { DistributionJob, OfficeAgent, ProductionJob } from "../types/office";
+import type {
+  AgentSocialSnapshot,
+  CollabMeeting,
+  CollabMessage,
+  DistributionJob,
+  OfficeAgent,
+  ProductionJob,
+} from "../types/office";
 
 export function useOfficeSync() {
   const setAgents = useOfficeStore((s) => s.setAgents);
@@ -15,6 +23,14 @@ export function useOfficeSync() {
   const upsertDistributionJob = useOfficeStore((s) => s.upsertDistributionJob);
   const setSystemStatus = useOfficeStore((s) => s.setSystemStatus);
   const setMuseBalance = useOfficeStore((s) => s.setMuseBalance);
+  const setMessages = useOfficeStore((s) => s.setMessages);
+  const appendMessage = useOfficeStore((s) => s.appendMessage);
+  const setConversations = useOfficeStore((s) => s.setConversations);
+  const setMeetings = useOfficeStore((s) => s.setMeetings);
+  const upsertMeeting = useOfficeStore((s) => s.upsertMeeting);
+  const updateAgentSocialState = useOfficeStore((s) => s.updateAgentSocialState);
+  const setAllSocialStates = useOfficeStore((s) => s.setAllSocialStates);
+  const setAmbientEnabled = useOfficeStore((s) => s.setAmbientEnabled);
   const setWsConnected = useOfficeStore((s) => s.setWsConnected);
   const authToken = useOfficeStore((s) => s.authToken);
   const setAuth = useOfficeStore((s) => s.setAuth);
@@ -71,6 +87,30 @@ export function useOfficeSync() {
     refetchInterval: 60000,
   });
 
+  const messagesQuery = useQuery({
+    queryKey: ["collab-messages"],
+    queryFn: () => api.getMessages({ limit: 80 }),
+    refetchInterval: 20000,
+  });
+
+  const conversationsQuery = useQuery({
+    queryKey: ["collab-conversations"],
+    queryFn: () => api.getConversations(),
+    refetchInterval: 20000,
+  });
+
+  const meetingsQuery = useQuery({
+    queryKey: ["collab-meetings"],
+    queryFn: api.getMeetings,
+    refetchInterval: 25000,
+  });
+
+  const collabSettingsQuery = useQuery({
+    queryKey: ["collab-settings"],
+    queryFn: api.getCollabSettings,
+    refetchInterval: 60000,
+  });
+
   useEffect(() => {
     if (agentsQuery.data) setAgents(agentsQuery.data);
   }, [agentsQuery.data, setAgents]);
@@ -98,6 +138,22 @@ export function useOfficeSync() {
   useEffect(() => {
     if (museQuery.data) setMuseBalance(museQuery.data);
   }, [museQuery.data, setMuseBalance]);
+
+  useEffect(() => {
+    if (messagesQuery.data) setMessages(messagesQuery.data);
+  }, [messagesQuery.data, setMessages]);
+
+  useEffect(() => {
+    if (conversationsQuery.data) setConversations(conversationsQuery.data);
+  }, [conversationsQuery.data, setConversations]);
+
+  useEffect(() => {
+    if (meetingsQuery.data) setMeetings(meetingsQuery.data);
+  }, [meetingsQuery.data, setMeetings]);
+
+  useEffect(() => {
+    if (collabSettingsQuery.data) setAmbientEnabled(collabSettingsQuery.data.ambient_enabled);
+  }, [collabSettingsQuery.data, setAmbientEnabled]);
 
   // Live WebSocket subscription
   useEffect(() => {
@@ -130,11 +186,44 @@ export function useOfficeSync() {
           const msg = JSON.parse(event.data) as { type: string; payload: Record<string, unknown> };
           switch (msg.type) {
             case "office_snapshot": {
-              const snap = msg.payload as { agents?: OfficeAgent[]; jobs?: ProductionJob[] };
+              const snap = msg.payload as {
+                agents?: OfficeAgent[];
+                jobs?: ProductionJob[];
+                messages?: CollabMessage[];
+                social_states?: Record<string, AgentSocialSnapshot>;
+              };
               if (snap.agents) setAgents(snap.agents);
               if (snap.jobs) setJobs(snap.jobs);
+              if (snap.messages) setMessages(snap.messages);
+              if (snap.social_states) setAllSocialStates(snap.social_states);
               break;
             }
+            case "AGENT_MESSAGE_SENT": {
+              const cm = msg.payload as unknown as CollabMessage;
+              appendMessage(cm);
+              if (cm.sender_id !== "user") {
+                voiceQueue.enqueue(cm.sender_id, cm.content);
+              }
+              break;
+            }
+            case "AGENT_TYPING":
+            case "AGENT_TALKING":
+            case "AGENT_LISTENING":
+            case "AGENT_SOCIAL_STATE":
+              updateAgentSocialState(msg.payload as unknown as AgentSocialSnapshot);
+              break;
+            case "MEETING_STARTED": {
+              const m = msg.payload as { title?: string };
+              addToast({
+                level: "info",
+                title: "Meeting Dimulai",
+                message: `Tim berkumpul di Ruang Meeting: ${m.title ?? "Evaluasi Produksi"}`,
+              });
+              break;
+            }
+            case "MEETING_ENDED":
+              upsertMeeting(msg.payload as unknown as CollabMeeting);
+              break;
             case "agent_updated":
               upsertAgent(msg.payload as unknown as OfficeAgent);
               break;

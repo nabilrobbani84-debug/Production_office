@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import joinedload
 
 from app.api.routes_auth import router as auth_router
+from app.api.routes_collaboration import router as collaboration_router
 from app.api.routes_distribution import router as distribution_router
 from app.api.routes_office import router as office_router
 from app.api.routes_personal import router as personal_router
@@ -75,6 +76,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth_router)
     app.include_router(office_router)
+    app.include_router(collaboration_router)
     app.include_router(personal_router)
     app.include_router(production_router)
     app.include_router(distribution_router)
@@ -94,12 +96,21 @@ def create_app() -> FastAPI:
                 .limit(20)
                 .all()
             )
+            from app.models.entities import Message
+            from app.services.collaboration.conversation_manager import (
+                get_all_social_states,
+                serialize_message,
+            )
+
+            recent_msgs = db.query(Message).order_by(Message.created_at.desc()).limit(30).all()
             await websocket.send_json(
                 {
                     "type": "office_snapshot",
                     "payload": {
                         "agents": [OfficeAgentOut.from_orm_agent(a).model_dump(mode="json") for a in agents],
                         "jobs": [ProductionJobOut.from_orm_job(j).model_dump(mode="json") for j in jobs],
+                        "messages": [serialize_message(m) for m in reversed(recent_msgs)],
+                        "social_states": get_all_social_states(),
                     },
                 }
             )
