@@ -13,6 +13,8 @@ import type {
 
 export type DockTab = "queue" | "active" | "approvals" | "distribution";
 export type QAComputerVisualState = "idle" | "loading" | "submitted" | "approved" | "error";
+export type QualityProfile = "auto" | "low" | "medium" | "high" | "ultra";
+export type LabelDisplayMode = "smart" | "all" | "off";
 
 interface OfficeState {
   // Backend-driven domain data
@@ -42,10 +44,13 @@ interface OfficeState {
   qaRequestInFlight: boolean;
   qaComputerState: QAComputerVisualState;
   showFloatingTags: boolean;
+  labelMode: LabelDisplayMode;
+  qualityProfile: QualityProfile;
   preferBlenderModel: boolean;
   reducedMotion: boolean;
   cameraResetTrigger: number;
   cameraFocusTarget: [number, number, number] | null;
+  hoveredAgentId: string | null;
 
   // Notifications
   toasts: ToastItem[];
@@ -77,8 +82,11 @@ interface OfficeState {
   setQARequestInFlight: (loading: boolean) => void;
   setQAComputerState: (state: QAComputerVisualState) => void;
   setShowFloatingTags: (show: boolean) => void;
+  setLabelMode: (mode: LabelDisplayMode) => void;
+  setQualityProfile: (profile: QualityProfile) => void;
   setPreferBlenderModel: (prefer: boolean) => void;
   setReducedMotion: (reduced: boolean) => void;
+  setHoveredAgentId: (id: string | null) => void;
   triggerCameraReset: () => void;
 
   addToast: (toast: Omit<ToastItem, "id">) => void;
@@ -115,10 +123,13 @@ export const useOfficeStore = create<OfficeState>((set) => ({
   qaRequestInFlight: false,
   qaComputerState: "idle",
   showFloatingTags: true,
+  labelMode: "smart",
+  qualityProfile: "auto",
   preferBlenderModel: true,
   reducedMotion: Boolean(prefersReducedMotion),
   cameraResetTrigger: 0,
   cameraFocusTarget: null,
+  hoveredAgentId: null,
 
   toasts: [],
 
@@ -181,9 +192,13 @@ export const useOfficeStore = create<OfficeState>((set) => ({
   setDockExpanded: (dockExpanded) => set({ dockExpanded }),
   setQARequestInFlight: (qaRequestInFlight) => set({ qaRequestInFlight }),
   setQAComputerState: (qaComputerState) => set({ qaComputerState }),
-  setShowFloatingTags: (showFloatingTags) => set({ showFloatingTags }),
+  setShowFloatingTags: (showFloatingTags) =>
+    set({ showFloatingTags, labelMode: showFloatingTags ? "smart" : "off" }),
+  setLabelMode: (labelMode) => set({ labelMode, showFloatingTags: labelMode !== "off" }),
+  setQualityProfile: (qualityProfile) => set({ qualityProfile }),
   setPreferBlenderModel: (preferBlenderModel) => set({ preferBlenderModel }),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
+  setHoveredAgentId: (hoveredAgentId) => set({ hoveredAgentId }),
   triggerCameraReset: () =>
     set((s) => ({
       cameraResetTrigger: s.cameraResetTrigger + 1,

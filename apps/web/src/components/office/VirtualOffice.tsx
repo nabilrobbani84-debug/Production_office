@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef } from "react";
+import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
@@ -8,10 +8,11 @@ import { BlenderOfficeModel, useBlenderModelAvailable } from "./BlenderOfficeMod
 import { FloatingIsland } from "./FloatingIsland";
 import { OfficeBuilding } from "./OfficeBuilding";
 import { OfficeLighting } from "./OfficeLighting";
+import { resolveQuality } from "./qualityConfig";
 import { StreetLamp } from "./StreetLamp";
 import { SwimmingPool } from "./SwimmingPool";
 
-const DEFAULT_TARGET = new THREE.Vector3(0.4, 0.2, 0.4);
+const DEFAULT_TARGET = new THREE.Vector3(0.3, -0.25, 0.6);
 const DEFAULT_CAMERA_POS = new THREE.Vector3(18, 18, 18);
 
 const ResponsiveCameraRig: React.FC = () => {
@@ -21,21 +22,27 @@ const ResponsiveCameraRig: React.FC = () => {
   const cameraFocusTarget = useOfficeStore((s) => s.cameraFocusTarget);
 
   const desiredTarget = useRef(DEFAULT_TARGET.clone());
+  const desiredZoom = useRef(34);
 
-  // Responsive initial zoom so the floating island fills most of the viewport cleanly
+  const computeBaseZoom = () => {
+    const minDim = Math.min(size.width, size.height);
+    return Math.max(25, Math.min(48, minDim / 21.5));
+  };
+
   useEffect(() => {
     const ortho = camera as THREE.OrthographicCamera;
     if (!ortho.isOrthographicCamera) return;
-    const minDim = Math.min(size.width, size.height);
-    const idealZoom = Math.max(24, Math.min(46, minDim / 23));
-    ortho.zoom = idealZoom;
-    ortho.updateProjectionMatrix();
-  }, [camera, size.width, size.height]);
+    const baseZoom = computeBaseZoom();
+    desiredZoom.current = cameraFocusTarget ? Math.min(58, baseZoom * 1.38) : baseZoom;
+    if (!cameraFocusTarget) {
+      ortho.zoom = baseZoom;
+      ortho.updateProjectionMatrix();
+    }
+  }, [camera, size.width, size.height, cameraFocusTarget]);
 
-  // Smoothly focus selected room or reset to overview
   useEffect(() => {
     if (cameraFocusTarget) {
-      desiredTarget.current.set(cameraFocusTarget[0] * 0.55, 0.35, cameraFocusTarget[2] * 0.55);
+      desiredTarget.current.set(cameraFocusTarget[0] * 0.72, 0.5, cameraFocusTarget[2] * 0.72);
     } else {
       desiredTarget.current.copy(DEFAULT_TARGET);
     }
@@ -45,18 +52,19 @@ const ResponsiveCameraRig: React.FC = () => {
     if (cameraResetTrigger === 0) return;
     camera.position.copy(DEFAULT_CAMERA_POS);
     desiredTarget.current.copy(DEFAULT_TARGET);
-    const ortho = camera as THREE.OrthographicCamera;
-    if (ortho.isOrthographicCamera) {
-      const minDim = Math.min(size.width, size.height);
-      ortho.zoom = Math.max(24, Math.min(46, minDim / 23));
-      ortho.updateProjectionMatrix();
-    }
+    desiredZoom.current = computeBaseZoom();
     controlsRef.current?.update();
   }, [camera, cameraResetTrigger, size.height, size.width]);
 
   useFrame((_, delta) => {
     if (!controlsRef.current) return;
-    controlsRef.current.target.lerp(desiredTarget.current, Math.min(1, delta * 4.5));
+    const t = Math.min(1, delta * 4.8);
+    controlsRef.current.target.lerp(desiredTarget.current, t);
+    const ortho = camera as THREE.OrthographicCamera;
+    if (ortho.isOrthographicCamera && Math.abs(ortho.zoom - desiredZoom.current) > 0.08) {
+      ortho.zoom = THREE.MathUtils.lerp(ortho.zoom, desiredZoom.current, t);
+      ortho.updateProjectionMatrix();
+    }
     controlsRef.current.update();
   });
 
@@ -69,12 +77,11 @@ const ResponsiveCameraRig: React.FC = () => {
       enablePan
       enableZoom
       minZoom={18}
-      maxZoom={72}
-      // Constrain polar & azimuth angles so the camera preserves a polished isometric diorama feel
+      maxZoom={76}
       minPolarAngle={Math.PI / 5.5}
-      maxPolarAngle={Math.PI / 2.6}
-      minAzimuthAngle={Math.PI / 12}
-      maxAzimuthAngle={Math.PI / 2.2}
+      maxPolarAngle={Math.PI / 2.55}
+      minAzimuthAngle={Math.PI / 14}
+      maxAzimuthAngle={Math.PI / 2.15}
       panSpeed={0.65}
       zoomSpeed={0.85}
     />
@@ -95,11 +102,11 @@ class SceneErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-full w-full items-center justify-center bg-[#071022] text-slate-300">
-          <div className="rounded-lg border border-slate-700 bg-navy-900 p-6 text-center max-w-md">
+        <div className="flex h-full w-full items-center justify-center bg-[#0a152c] text-slate-300">
+          <div className="max-w-md rounded-lg border border-slate-700 bg-navy-900 p-6 text-center">
             <h2 className="text-sm font-semibold text-amber-400">3D WebGL Context Fallback</h2>
             <p className="mt-2 text-xs text-slate-400">
-              Hardware WebGL could not initialize in this browser context. Reload or enable GPU acceleration to render the 3D isometric office.
+              Hardware WebGL could not initialize in this browser context. Reload or switch to LOW quality in Settings.
             </p>
           </div>
         </div>
@@ -112,6 +119,8 @@ class SceneErrorBoundary extends React.Component<
 export const VirtualOffice: React.FC = () => {
   const blenderModelAvailable = useBlenderModelAvailable();
   const preferBlenderModel = useOfficeStore((s) => s.preferBlenderModel);
+  const qualityProfile = useOfficeStore((s) => s.qualityProfile);
+  const quality = useMemo(() => resolveQuality(qualityProfile), [qualityProfile]);
   const useBlender = blenderModelAvailable && preferBlenderModel;
 
   return (
@@ -120,32 +129,38 @@ export const VirtualOffice: React.FC = () => {
         <Canvas
           orthographic
           shadows
-          dpr={[1, 2]}
+          dpr={quality.dpr}
           camera={{
             position: [18, 18, 18],
-            zoom: 35,
+            zoom: 34,
             near: -60,
             far: 200,
           }}
           gl={{
             antialias: true,
             powerPreference: "high-performance",
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.12,
+            outputColorSpace: THREE.SRGBColorSpace,
           }}
         >
           <Suspense fallback={null}>
-            <OfficeLighting />
-            <Stars radius={55} depth={30} count={850} factor={2.6} saturation={0.15} fade speed={0.4} />
+            <OfficeLighting quality={quality} />
+            <Stars radius={58} depth={32} count={950} factor={2.8} saturation={0.2} fade speed={0.35} />
             {useBlender ? (
               <BlenderOfficeModel />
             ) : (
               <>
                 <FloatingIsland />
                 <OfficeBuilding />
-                <SwimmingPool position={[-5.4, 0.02, 6.1]} />
-                {/* Outdoor street lamps illuminating pathways & grass */}
-                <StreetLamp position={[-7.6, 0, 4.3]} enableLight />
-                <StreetLamp position={[-1.6, 0, 5.4]} enableLight />
-                <StreetLamp position={[2.2, 0, 5.4]} enableLight />
+                <SwimmingPool
+                  position={[-5.5, 0.02, 6.05]}
+                  enableWaterShader={quality.enableWaterShader}
+                />
+                {/* Architectural GLB street lamps illuminating pathways & grass */}
+                <StreetLamp position={[-7.65, 0, 4.3]} enableLight />
+                <StreetLamp position={[-1.65, 0, 5.45]} enableLight />
+                <StreetLamp position={[2.25, 0, 5.45]} enableLight />
                 <StreetLamp position={[8.1, 0, 3.6]} enableLight={false} />
                 <StreetLamp position={[8.1, 0, -2.8]} enableLight={false} />
               </>

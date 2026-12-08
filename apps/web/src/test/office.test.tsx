@@ -25,6 +25,16 @@ vi.mock("@react-three/drei", () => ({
   Html: ({ children }: { children: React.ReactNode }) => <div data-testid="drei-html">{children}</div>,
   OrbitControls: () => null,
   Stars: () => null,
+  Environment: () => null,
+  ContactShadows: () => null,
+  useGLTF: () => ({ scene: { clone: () => ({ traverse: () => {} }) }, animations: [] }),
+  useAnimations: () => ({ actions: {} }),
+}));
+
+vi.mock("@react-three/postprocessing", () => ({
+  EffectComposer: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  Bloom: () => null,
+  Vignette: () => null,
 }));
 
 describe("Virtual AI Production Office Frontend", () => {

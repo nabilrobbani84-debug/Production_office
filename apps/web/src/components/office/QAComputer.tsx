@@ -4,6 +4,7 @@ import type { ThreeEvent } from "@react-three/fiber";
 import type * as THREE from "three";
 import { api, ApiError } from "../../services/api";
 import { useOfficeStore } from "../../stores/officeStore";
+import { usePBRTextures } from "./pbrTextures";
 
 interface QAComputerProps {
   position?: [number, number, number];
@@ -22,6 +23,7 @@ export const QAComputer: React.FC<QAComputerProps> = ({ position = [0.1, 0.22, 1
   const beaconRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
   const clickPulseRef = useRef(0);
+  const woodMaps = usePBRTextures("wood", [1, 1]);
 
   const jobs = useOfficeStore((s) => s.jobs);
   const selectedJobId = useOfficeStore((s) => s.selectedJobId);
@@ -64,15 +66,15 @@ export const QAComputer: React.FC<QAComputerProps> = ({ position = [0.1, 0.22, 1
       clickPulseRef.current = Math.max(0, clickPulseRef.current - delta * 3.5);
     }
     if (groupRef.current) {
-      const targetScale = hovered ? 1.05 : 1.0;
-      const bounce = Math.sin(clickPulseRef.current * Math.PI) * 0.08;
+      const targetScale = hovered ? 1.04 : 1.0;
+      const bounce = Math.sin(clickPulseRef.current * Math.PI) * 0.07;
       const s = targetScale + bounce;
       groupRef.current.scale.set(s, s, s);
     }
     if (beaconRef.current && !reducedMotion) {
       const t = clock.getElapsedTime();
-      beaconRef.current.position.y = 1.28 + Math.sin(t * 3.2) * 0.05;
-      beaconRef.current.rotation.y = t * 1.4;
+      beaconRef.current.position.y = 1.34 + Math.sin(t * 2.8) * 0.045;
+      beaconRef.current.rotation.y = t * 1.3;
     }
   });
 
@@ -157,88 +159,97 @@ export const QAComputer: React.FC<QAComputerProps> = ({ position = [0.1, 0.22, 1
       }}
       onClick={handleClick}
     >
-      {/* Dedicated QA inspection desk */}
-      <mesh position={[0, 0.54, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.65, 0.08, 0.82]} />
+      {/* Executive Walnut QA Inspection Desk with Brushed Aluminum Legs */}
+      <mesh position={[0, 0.56, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.68, 0.075, 0.84]} />
         <meshStandardMaterial
-          color={hovered ? "#9a7454" : "#806148"}
-          roughness={0.72}
+          color={hovered ? "#9a7454" : "#7c593e"}
+          roughness={0.54}
+          metalness={0.06}
+          {...woodMaps}
         />
       </mesh>
       {[
-        [-0.72, 0.27, -0.32],
-        [0.72, 0.27, -0.32],
-        [-0.72, 0.27, 0.32],
-        [0.72, 0.27, 0.32],
+        [-0.74, 0.28, -0.32],
+        [0.74, 0.28, -0.32],
+        [-0.74, 0.28, 0.32],
+        [0.74, 0.28, 0.32],
       ].map(([lx, ly, lz], idx) => (
         <mesh key={idx} position={[lx, ly, lz]} castShadow>
-          <boxGeometry args={[0.07, 0.54, 0.07]} />
-          <meshStandardMaterial color="#0f172a" roughness={0.6} />
+          <boxGeometry args={[0.055, 0.56, 0.055]} />
+          <meshStandardMaterial color="#1e293b" metalness={0.75} roughness={0.28} />
         </mesh>
       ))}
 
-      {/* Interactive QA terminal chassis (exact clickable centerpiece) */}
-      <mesh position={[0, 0.85, -0.14]} castShadow>
-        <boxGeometry args={[0.88, 0.54, 0.14]} />
+      {/* Executive Ultrawide QA Inspection Monitor */}
+      <mesh position={[0, 0.87, -0.15]} castShadow>
+        <boxGeometry args={[0.96, 0.54, 0.08]} />
         <meshStandardMaterial
-          color="#171717"
+          color="#0f172a"
+          metalness={0.68}
+          roughness={0.28}
           emissive={hovered ? screenColor : "#000000"}
-          emissiveIntensity={hovered ? 0.25 : 0}
-          roughness={0.4}
-          metalness={0.25}
+          emissiveIntensity={hovered ? 0.3 : 0}
         />
       </mesh>
 
-      {/* Live state monitor display */}
-      <mesh position={[0, 0.85, -0.06]}>
-        <planeGeometry args={[0.78, 0.44]} />
+      {/* Live Emissive QA Monitor Screen (selectively blooms!) */}
+      <mesh position={[0, 0.87, -0.105]}>
+        <planeGeometry args={[0.88, 0.46]} />
         <meshStandardMaterial
           color={screenColor}
           emissive={screenColor}
-          emissiveIntensity={hovered ? 1.85 : 1.25}
-          roughness={0.15}
+          emissiveIntensity={hovered ? 2.2 : 1.55}
+          roughness={0.12}
+          toneMapped={false}
         />
       </mesh>
 
-      {/* Monitor stand */}
-      <mesh position={[0, 0.62, -0.14]}>
-        <boxGeometry args={[0.14, 0.12, 0.12]} />
-        <meshStandardMaterial color="#111827" />
+      {/* Brushed Aluminum Monitor Stand */}
+      <mesh position={[0, 0.64, -0.15]}>
+        <boxGeometry args={[0.12, 0.14, 0.08]} />
+        <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.22} />
+      </mesh>
+      <mesh position={[0, 0.6, -0.13]}>
+        <boxGeometry args={[0.32, 0.018, 0.2]} />
+        <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.22} />
       </mesh>
 
-      {/* Approval keypad & terminal keyboard */}
-      <mesh position={[-0.12, 0.6, 0.18]}>
-        <boxGeometry args={[0.48, 0.03, 0.17]} />
-        <meshStandardMaterial color="#1e293b" />
+      {/* Illuminated Mechanical Keyboard & QA Approval Macro Deck */}
+      <mesh position={[-0.14, 0.61, 0.18]}>
+        <boxGeometry args={[0.48, 0.026, 0.16]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.5} roughness={0.4} />
       </mesh>
-      <mesh position={[0.38, 0.61, 0.18]}>
-        <boxGeometry args={[0.2, 0.05, 0.16]} />
+      <mesh position={[0.4, 0.62, 0.18]}>
+        <boxGeometry args={[0.22, 0.045, 0.16]} />
         <meshStandardMaterial
           color={screenColor}
           emissive={screenColor}
-          emissiveIntensity={0.6}
+          emissiveIntensity={1.5}
+          toneMapped={false}
         />
       </mesh>
 
-      {/* Subtle interactive halo ring on the floor around the QA desk */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0.1]}>
-        <ringGeometry args={[0.92, 1.04, 24]} />
+      {/* Subtle architectural glowing floor aura around QA station */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0.08]}>
+        <ringGeometry args={[0.92, 1.03, 32]} />
         <meshBasicMaterial
           color={screenColor}
           transparent
-          opacity={hovered ? 0.85 : 0.42}
+          opacity={hovered ? 0.88 : 0.46}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Floating diamond indicator above QA monitor */}
-      <mesh ref={beaconRef} position={[0, 1.28, -0.1]}>
+      {/* Floating holographic diamond status beacon */}
+      <mesh ref={beaconRef} position={[0, 1.34, -0.12]}>
         <octahedronGeometry args={[0.1, 0]} />
         <meshStandardMaterial
           color={screenColor}
           emissive={screenColor}
-          emissiveIntensity={1.6}
-          roughness={0.2}
+          emissiveIntensity={2.2}
+          roughness={0.15}
+          toneMapped={false}
         />
       </mesh>
     </group>

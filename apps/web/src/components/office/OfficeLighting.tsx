@@ -1,42 +1,92 @@
-import React from "react";
+import React, { Suspense } from "react";
+import { ContactShadows, Environment } from "@react-three/drei";
+import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
+import type { ResolvedQuality } from "./qualityConfig";
 
-export const OfficeLighting: React.FC = () => {
+interface OfficeLightingProps {
+  quality: ResolvedQuality;
+}
+
+export const OfficeLighting: React.FC<OfficeLightingProps> = ({ quality }) => {
   return (
     <>
-      <color attach="background" args={["#071022"]} />
-      <fog attach="fog" args={["#071022", 42, 92]} />
+      {/* Deep twilight indigo-navy atmosphere — rich contrast so sculpted cliff & foliage pop */}
+      <color attach="background" args={["#0a152c"]} />
+      <fog attach="fog" args={["#0a152c", 48, 108]} />
 
-      {/* Cool night sky ambient + hemisphere fill so dark grass and wood remain legible */}
-      <ambientLight intensity={0.42} color="#8fb3e8" />
-      <hemisphereLight args={["#5a82c2", "#172638", 0.55]} />
+      {/* Real CC0 Night HDRI Image-Based Lighting for authentic glass/metal/water reflections */}
+      {quality.enableHdri && (
+        <Suspense fallback={null}>
+          <Environment files="/assets/hdri/night_1k.hdr" environmentIntensity={0.85} />
+        </Suspense>
+      )}
 
-      {/* Directional moonlight casting crisp miniature shadows */}
+      {/* Cool moonlight ambient + sky/ground hemisphere fill */}
+      <ambientLight intensity={0.52} color="#a4c2f4" />
+      <hemisphereLight args={["#7fa8e8", "#1c2d45", 0.72]} />
+
+      {/* Primary crisp directional moonlight with high-res PCF shadows */}
       <directionalLight
-        position={[14, 24, 12]}
-        intensity={1.15}
-        color="#c7dcff"
+        position={[15, 25, 13]}
+        intensity={1.72}
+        color="#d8e7ff"
         castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={quality.shadowMapSize}
+        shadow-mapSize-height={quality.shadowMapSize}
         shadow-camera-near={2}
-        shadow-camera-far={60}
+        shadow-camera-far={65}
         shadow-camera-left={-15}
         shadow-camera-right={15}
         shadow-camera-top={15}
         shadow-camera-bottom={-15}
-        shadow-bias={-0.0005}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
       />
 
-      {/* Subtle cool rim backlight to separate island silhouette from deep navy sky */}
-      <directionalLight position={[-16, 10, -14]} intensity={0.35} color="#4f74b8" />
+      {/* Cool azure rim backlight separating cliff edges and tree canopies from night sky */}
+      <directionalLight position={[-16, 11, -15]} intensity={0.72} color="#689ef5" />
 
-      {/* Warm amber localized interior lights (restrained count for smooth FPS) */}
-      <pointLight position={[-3.3, 2.3, -2.2]} intensity={3.2} distance={8.5} decay={2} color="#ffcf87" />
-      <pointLight position={[1.1, 2.3, -2.2]} intensity={3.4} distance={8.5} decay={2} color="#ffd394" />
-      <pointLight position={[4.9, 2.2, -2.2]} intensity={2.8} distance={7.5} decay={2} color="#ffd08a" />
-      <pointLight position={[-3.3, 2.2, 2.1]} intensity={2.8} distance={8.0} decay={2} color="#ffd394" />
-      <pointLight position={[1.1, 2.4, 2.1]} intensity={3.8} distance={9.0} decay={2} color="#ffe0a8" />
-      <pointLight position={[4.9, 2.2, 2.1]} intensity={2.9} distance={7.8} decay={2} color="#ffd08a" />
+      {/* Subtle cool bounce beneath the floating island so sculpted cliff rocks remain readable */}
+      <pointLight position={[0, -4.6, 2.5]} intensity={4.0} distance={18} decay={2} color="#3b82f6" />
+
+      {/* Warm architectural interior studio gallery lighting (2900K–3200K) across all 6 rooms */}
+      <pointLight position={[-3.35, 2.55, -2.25]} intensity={4.8} distance={9.5} decay={1.8} color="#ffdfb0" />
+      <pointLight position={[1.02, 2.55, -2.25]} intensity={4.6} distance={9.5} decay={1.8} color="#ffe3ba" />
+      <pointLight position={[4.9, 2.45, -2.25]} intensity={4.0} distance={8.5} decay={1.8} color="#ffdda8" />
+      <pointLight position={[-3.35, 2.45, 2.05]} intensity={4.4} distance={9.0} decay={1.8} color="#ffe3ba" />
+      <pointLight position={[1.02, 2.65, 2.05]} intensity={5.4} distance={10.5} decay={1.8} color="#ffebc4" />
+      <pointLight position={[4.9, 2.45, 2.05]} intensity={4.5} distance={9.0} decay={1.8} color="#ffe0b2" />
+
+      {/* Baked once (frames=1) contact ambient occlusion grounding every object on the island */}
+      {quality.enableContactShadows && (
+        <ContactShadows
+          position={[0, 0.016, 0]}
+          opacity={0.44}
+          scale={28}
+          blur={1.85}
+          far={6.5}
+          resolution={512}
+          frames={1}
+          color="#030712"
+        />
+      )}
+
+      {/* Selective Bloom (only bright emissive lights/monitors/windows glow) + subtle cinema vignette */}
+      {quality.enableBloom && (
+        <EffectComposer multisampling={0}>
+          <Bloom
+            mipmapBlur
+            luminanceThreshold={1.15}
+            luminanceSmoothing={0.35}
+            intensity={quality.bloomIntensity}
+          />
+          {quality.enableVignette ? (
+            <Vignette eskil={false} offset={0.28} darkness={0.36} />
+          ) : (
+            <></>
+          )}
+        </EffectComposer>
+      )}
     </>
   );
 };

@@ -1,12 +1,14 @@
 import React from "react";
 import { RotateCcw, Settings, X } from "lucide-react";
-import { useOfficeStore } from "../../stores/officeStore";
+import { useOfficeStore, type LabelDisplayMode, type QualityProfile } from "../../stores/officeStore";
 
 export const SettingsModal: React.FC = () => {
   const open = useOfficeStore((s) => s.settingsModalOpen);
   const setOpen = useOfficeStore((s) => s.setSettingsModalOpen);
-  const showFloatingTags = useOfficeStore((s) => s.showFloatingTags);
-  const setShowFloatingTags = useOfficeStore((s) => s.setShowFloatingTags);
+  const labelMode = useOfficeStore((s) => s.labelMode);
+  const setLabelMode = useOfficeStore((s) => s.setLabelMode);
+  const qualityProfile = useOfficeStore((s) => s.qualityProfile);
+  const setQualityProfile = useOfficeStore((s) => s.setQualityProfile);
   const preferBlenderModel = useOfficeStore((s) => s.preferBlenderModel);
   const setPreferBlenderModel = useOfficeStore((s) => s.setPreferBlenderModel);
   const reducedMotion = useOfficeStore((s) => s.reducedMotion);
@@ -38,13 +40,30 @@ export const SettingsModal: React.FC = () => {
           <div className="space-y-2">
             <h3 className="font-semibold uppercase tracking-wider text-slate-400">3D Office View</h3>
             <label className="flex items-center justify-between rounded border border-slate-800 bg-[#071022] px-3 py-2">
-              <span className="text-slate-200">Show floating employee &amp; agent labels</span>
-              <input
-                type="checkbox"
-                checked={showFloatingTags}
-                onChange={(e) => setShowFloatingTags(e.target.checked)}
-                className="accent-amber-400"
-              />
+              <span className="text-slate-200">Floating agent labels mode</span>
+              <select
+                value={labelMode}
+                onChange={(e) => setLabelMode(e.target.value as LabelDisplayMode)}
+                className="rounded border border-slate-700 bg-[#0b172e] px-2 py-1 text-slate-100"
+              >
+                <option value="smart">Smart (Priority &amp; Zero Overlap)</option>
+                <option value="all">All Labels (Staggered)</option>
+                <option value="off">Hidden</option>
+              </select>
+            </label>
+            <label className="flex items-center justify-between rounded border border-slate-800 bg-[#071022] px-3 py-2">
+              <span className="text-slate-200">3D Graphics Quality Profile</span>
+              <select
+                value={qualityProfile}
+                onChange={(e) => setQualityProfile(e.target.value as QualityProfile)}
+                className="rounded border border-slate-700 bg-[#0b172e] px-2 py-1 text-amber-300"
+              >
+                <option value="auto">Auto (Detect GPU)</option>
+                <option value="low">LOW (Integrated / Battery)</option>
+                <option value="medium">MEDIUM (Standard Laptop)</option>
+                <option value="high">HIGH (HDRI + Bloom + Fresnel Water)</option>
+                <option value="ultra">ULTRA (4K Shadows + Full PBR)</option>
+              </select>
             </label>
             <label className="flex items-center justify-between rounded border border-slate-800 bg-[#071022] px-3 py-2">
               <span className="text-slate-200">
