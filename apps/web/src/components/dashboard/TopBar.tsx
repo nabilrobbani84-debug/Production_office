@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Sliders,
   Sparkles,
+  TrendingUp,
   Wifi,
   WifiOff,
 } from "lucide-react";
@@ -31,6 +32,8 @@ export const TopBar: React.FC = () => {
   const setCreateJobModalOpen = useOfficeStore((s) => s.setCreateJobModalOpen);
   const setSettingsModalOpen = useOfficeStore((s) => s.setSettingsModalOpen);
   const setPersonalHubOpen = useOfficeStore((s) => s.setPersonalHubOpen);
+  const growthDashboardOpen = useOfficeStore((s) => s.growthDashboardOpen);
+  const setGrowthDashboardOpen = useOfficeStore((s) => s.setGrowthDashboardOpen);
   const teamChatOpen = useOfficeStore((s) => s.teamChatOpen);
   const setTeamChatOpen = useOfficeStore((s) => s.setTeamChatOpen);
   const unreadMessageCount = useOfficeStore((s) => s.unreadMessageCount);
@@ -120,6 +123,20 @@ export const TopBar: React.FC = () => {
         >
           <Plus className="h-3.5 w-3.5" />
           <span>New Job</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setGrowthDashboardOpen(!growthDashboardOpen)}
+          className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs font-medium transition ${
+            growthDashboardOpen
+              ? "border-sky-400 bg-sky-500/20 text-sky-200"
+              : "border-slate-700 bg-[#0b172e] text-sky-300 hover:border-sky-500/70"
+          }`}
+          title="AI Viral Content Growth & Intelligence HQ"
+        >
+          <TrendingUp className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Growth HQ</span>
         </button>
 
         <button

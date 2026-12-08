@@ -12,8 +12,8 @@ import { resolveQuality } from "./qualityConfig";
 import { StreetLamp } from "./StreetLamp";
 import { SwimmingPool } from "./SwimmingPool";
 
-const DEFAULT_TARGET = new THREE.Vector3(0.3, -0.25, 0.6);
-const DEFAULT_CAMERA_POS = new THREE.Vector3(18, 18, 18);
+const DEFAULT_TARGET = new THREE.Vector3(2.8, -0.25, 0.4);
+const DEFAULT_CAMERA_POS = new THREE.Vector3(22, 20, 22);
 
 const ResponsiveCameraRig: React.FC = () => {
   const controlsRef = useRef<OrbitControlsImpl>(null);
@@ -26,7 +26,7 @@ const ResponsiveCameraRig: React.FC = () => {
 
   const computeBaseZoom = () => {
     const minDim = Math.min(size.width, size.height);
-    return Math.max(25, Math.min(48, minDim / 21.5));
+    return Math.max(20, Math.min(42, minDim / 25.0));
   };
 
   useEffect(() => {
@@ -76,7 +76,7 @@ const ResponsiveCameraRig: React.FC = () => {
       dampingFactor={0.08}
       enablePan
       enableZoom
-      minZoom={18}
+      minZoom={14}
       maxZoom={76}
       minPolarAngle={Math.PI / 5.5}
       maxPolarAngle={Math.PI / 2.55}

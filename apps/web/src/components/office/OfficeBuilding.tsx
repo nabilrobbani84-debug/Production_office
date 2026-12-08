@@ -405,6 +405,151 @@ export const OfficeBuilding: React.FC = () => {
         </mesh>
       </OfficeRoom>
 
+      {/* ================= EAST INTELLIGENCE & GROWTH WING FOUNDATION & SKY-BRIDGE ================= */}
+      <mesh position={[11.4, 0.11, -0.1]} receiveShadow castShadow>
+        <boxGeometry args={[8.3, 0.22, 8.7]} />
+        <meshStandardMaterial color="#334155" roughness={0.85} metalness={0.12} {...concreteMaps} />
+      </mesh>
+      {/* Glazed connector corridor between Main Production Wing (Rooms A–F) and East Wing (Rooms G–J) */}
+      <mesh position={[7.0, 0.14, -0.1]} receiveShadow>
+        <boxGeometry args={[1.05, 0.18, 2.2]} />
+        <meshStandardMaterial color="#475569" roughness={0.75} metalness={0.2} />
+      </mesh>
+
+      {/* ================= ROOM G — Trend & Audience Intelligence Lab ================= */}
+      <OfficeRoom
+        departmentId="trend_lab"
+        position={[9.4, 0.22, -2.25]}
+        size={[3.8, 4.0]}
+        floorColor="#3b5368"
+        accentColor="#06b6d4"
+        textureFolder="concrete-floor"
+        textureRepeat={[3, 3]}
+      >
+        {/* Trend Radar Telemetry Wall Screen */}
+        <group position={[0, 1.38, -1.94]}>
+          <mesh castShadow>
+            <boxGeometry args={[2.1, 0.88, 0.08]} />
+            <meshStandardMaterial color="#0f172a" metalness={0.72} roughness={0.28} />
+          </mesh>
+          <mesh position={[0, 0, 0.048]}>
+            <planeGeometry args={[1.95, 0.74]} />
+            <meshStandardMaterial
+              color="#06b6d4"
+              emissive="#06b6d4"
+              emissiveIntensity={1.25}
+              roughness={0.18}
+              toneMapped={false}
+            />
+          </mesh>
+        </group>
+        <WorkstationDesk position={[-0.85, 0, -0.75]} screenColor="#22d3ee" dualMonitor deskWidth={1.35} />
+        <WorkstationDesk position={[0.85, 0, -0.75]} screenColor="#0891b2" deskWidth={1.35} />
+        <PottedPlant position={[-1.55, 0, 1.45]} scale={0.9} />
+      </OfficeRoom>
+
+      {/* ================= ROOM H — Creative Strategy & Hook Room ================= */}
+      <OfficeRoom
+        departmentId="creative_strategy"
+        position={[13.4, 0.22, -2.25]}
+        size={[3.8, 4.0]}
+        floorColor="#a38262"
+        accentColor="#f97316"
+        textureFolder="wood"
+        textureRepeat={[3, 3]}
+      >
+        {/* Storyboard & Hook Blueprint Wall */}
+        <group position={[0, 1.38, -1.94]}>
+          <mesh castShadow>
+            <boxGeometry args={[2.1, 0.88, 0.08]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.65} roughness={0.32} />
+          </mesh>
+          <mesh position={[0, 0, 0.048]}>
+            <planeGeometry args={[1.95, 0.74]} />
+            <meshStandardMaterial
+              color="#fb923c"
+              emissive="#f97316"
+              emissiveIntensity={1.15}
+              roughness={0.2}
+              toneMapped={false}
+            />
+          </mesh>
+        </group>
+        <WorkstationDesk position={[-0.85, 0, -0.75]} screenColor="#f97316" deskWidth={1.35} />
+        <WorkstationDesk position={[0.85, 0, -0.75]} screenColor="#fb923c" deskWidth={1.35} />
+        {/* Strategy Brainstorming Coffee Table */}
+        <mesh position={[0, 0.45, 0.95]} castShadow receiveShadow>
+          <boxGeometry args={[1.6, 0.08, 0.85]} />
+          <meshStandardMaterial color="#b48a60" roughness={0.55} {...woodMaps} />
+        </mesh>
+        <PottedPlant position={[1.55, 0, 1.45]} scale={0.9} />
+      </OfficeRoom>
+
+      {/* ================= ROOM I — Research & Packaging Studio ================= */}
+      <OfficeRoom
+        departmentId="research_packaging"
+        position={[9.4, 0.22, 2.05]}
+        size={[3.8, 4.1]}
+        floorColor="#8e9aad"
+        accentColor="#10b981"
+        textureFolder="stone-tiles"
+        textureRepeat={[3, 3]}
+      >
+        {/* Thumbnail Concept Lightbox Wall */}
+        <group position={[0, 1.38, -1.98]}>
+          <mesh castShadow>
+            <boxGeometry args={[2.0, 0.86, 0.08]} />
+            <meshStandardMaterial color="#111827" metalness={0.7} roughness={0.28} />
+          </mesh>
+          <mesh position={[0, 0, 0.048]}>
+            <planeGeometry args={[1.86, 0.72]} />
+            <meshStandardMaterial
+              color="#d946ef"
+              emissive="#10b981"
+              emissiveIntensity={1.05}
+              roughness={0.18}
+              toneMapped={false}
+            />
+          </mesh>
+        </group>
+        <WorkstationDesk position={[-0.85, 0, -0.35]} screenColor="#10b981" deskWidth={1.35} />
+        <WorkstationDesk position={[0.85, 0, -0.35]} screenColor="#e879f9" dualMonitor deskWidth={1.35} />
+        <OfficeShelf position={[-1.65, 0, 0.8]} rotationY={Math.PI / 2} />
+      </OfficeRoom>
+
+      {/* ================= ROOM J — Retention & Growth Analytics Center ================= */}
+      <OfficeRoom
+        departmentId="growth_center"
+        position={[13.4, 0.22, 2.05]}
+        size={[3.8, 4.1]}
+        floorColor="#3d4c63"
+        accentColor="#2563eb"
+        textureFolder="concrete-floor"
+        textureRepeat={[3, 3]}
+      >
+        {/* Executive Growth Analytics Display Wall */}
+        <group position={[0, 1.38, -1.98]}>
+          <mesh castShadow>
+            <boxGeometry args={[2.25, 0.92, 0.08]} />
+            <meshStandardMaterial color="#0f172a" metalness={0.78} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 0, 0.048]}>
+            <planeGeometry args={[2.1, 0.78]} />
+            <meshStandardMaterial
+              color="#3b82f6"
+              emissive="#2563eb"
+              emissiveIntensity={1.3}
+              roughness={0.16}
+              toneMapped={false}
+            />
+          </mesh>
+        </group>
+        <WorkstationDesk position={[-1.05, 0, -0.95]} screenColor="#eab308" deskWidth={1.2} />
+        <WorkstationDesk position={[0.85, 0, -0.95]} screenColor="#3b82f6" dualMonitor deskWidth={1.25} />
+        <WorkstationDesk position={[-0.1, 0, 0.55]} screenColor="#22c55e" deskWidth={1.3} />
+        <PottedPlant position={[1.5, 0, 1.5]} scale={0.88} />
+      </OfficeRoom>
+
       {/* ================= RIGGED GLB AI AGENTS (WebSocket Live Sync) ================= */}
       {agents.map((agent) => (
         <OfficeAgent key={agent.id} agent={agent} />

@@ -108,3 +108,53 @@ def get_department(department_id: str, db: Session = Depends(get_db)) -> Departm
         status=dept.status,
         agents=[OfficeAgentOut.from_orm_agent(a) for a in dept.agents],
     )
+
+
+@router.get("/agents/{agent_id}/tasks")
+def get_agent_tasks(agent_id: str, limit: int = 30, db: Session = Depends(get_db)) -> list[dict[str, object]]:
+    agent = db.get(OfficeAgent, agent_id)
+    if agent is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Agent '{agent_id}' not found.")
+    from app.models.growth_entities import AgentTask
+
+    rows = (
+        db.query(AgentTask)
+        .filter(AgentTask.agent_id == agent_id)
+        .order_by(AgentTask.created_at.desc())
+        .limit(max(1, min(limit, 100)))
+        .all()
+    )
+    return [
+        {
+            "id": t.id,
+            "agent_id": t.agent_id,
+            "project_id": t.project_id,
+            "task_type": t.task_type,
+            "task_status": t.task_status,
+            "input_reference": t.input_reference,
+            "output_reference": t.output_reference,
+            "created_at": t.created_at.isoformat() if t.created_at else None,
+            "completed_at": t.completed_at.isoformat() if t.completed_at else None,
+        }
+        for t in rows
+    ]
+
+
+@router.get("/agents/{agent_id}/conversations")
+def get_agent_conversations(agent_id: str, limit: int = 30, db: Session = Depends(get_db)) -> list[dict[str, object]]:
+    agent = db.get(OfficeAgent, agent_id)
+    if agent is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Agent '{agent_id}' not found.")
+    from sqlalchemy import or_
+
+    from app.models.entities import Message
+    from app.services.collaboration.conversation_manager import serialize_message
+
+    msgs = (
+        db.query(Message)
+        .filter(or_(Message.sender_id == agent_id, Message.receiver_id == agent_id))
+        .order_by(Message.created_at.desc())
+        .limit(max(1, min(limit, 100)))
+        .all()
+    )
+    return [serialize_message(m) for m in reversed(msgs)]

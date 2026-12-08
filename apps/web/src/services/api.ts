@@ -322,4 +322,124 @@ export const api = {
       "/api/v1/collaboration/ambient/pulse",
       { method: "POST" }
     ),
+
+  // Growth & Viral Content Intelligence APIs
+  getTrends: () => request<Array<Record<string, unknown>>>("/api/v1/intelligence/trends"),
+  scanTrends: (payload: { niche: string; platform?: string; region?: string; seed_topics?: string[] }) =>
+    request<Array<Record<string, unknown>>>("/api/v1/intelligence/trends/scan", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getAudienceInsights: () => request<Array<Record<string, unknown>>>("/api/v1/intelligence/audience"),
+  analyzeAudience: (payload: {
+    segment: string;
+    niche: string;
+    observed_questions?: string[];
+    pain_points?: string[];
+  }) =>
+    request<Record<string, unknown>>("/api/v1/intelligence/audience/analyze", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getCompetitors: () => request<Array<Record<string, unknown>>>("/api/v1/intelligence/competitors"),
+  analyzeCompetitor: (payload: {
+    channel_name: string;
+    platform?: string;
+    topic: string;
+    notes?: string;
+  }) =>
+    request<Record<string, unknown>>("/api/v1/intelligence/competitors/analyze", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getContentProjects: () => request<Array<Record<string, unknown>>>("/api/v1/content/projects"),
+  createContentProject: (payload: {
+    title: string;
+    niche: string;
+    target_audience: string;
+    platform: string;
+    content_format: string;
+    priority?: string;
+  }) =>
+    request<Record<string, unknown>>("/api/v1/content/projects", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getContentIdeas: (projectId?: string) =>
+    request<Array<Record<string, unknown>>>(
+      projectId ? `/api/v1/content/ideas?project_id=${encodeURIComponent(projectId)}` : "/api/v1/content/ideas"
+    ),
+  generateContentIdeas: (payload: { project_id: string; topic?: string; count?: number }) =>
+    request<Array<Record<string, unknown>>>("/api/v1/content/ideas/generate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  scoreContentIdea: (ideaId: string, payload: Record<string, unknown> = {}) =>
+    request<Record<string, unknown>>(`/api/v1/content/ideas/${ideaId}/score`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  approveContentIdea: (ideaId: string, payload: { target_platforms?: string[]; duration_seconds?: number } = {}) =>
+    request<Record<string, unknown>>(`/api/v1/content/ideas/${ideaId}/approve`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  factCheckProject: (
+    projectId: string,
+    claims: Array<{ claim: string; source_url?: string; supporting_excerpt?: string }>
+  ) =>
+    request<Array<Record<string, unknown>>>(`/api/v1/content/${projectId}/fact-check`, {
+      method: "POST",
+      body: JSON.stringify({ claims }),
+    }),
+  generateStoryBlueprint: (projectId: string, hook_style = "curiosity_with_proof", target_duration_seconds = 45) =>
+    request<Record<string, unknown>>(`/api/v1/content/${projectId}/story-blueprint`, {
+      method: "POST",
+      body: JSON.stringify({ hook_style, target_duration_seconds }),
+    }),
+  generatePackaging: (projectId: string, count = 3) =>
+    request<Array<Record<string, unknown>>>(`/api/v1/content/${projectId}/packaging/generate`, {
+      method: "POST",
+      body: JSON.stringify({ count }),
+    }),
+  getPackaging: (projectId: string) =>
+    request<Array<Record<string, unknown>>>(`/api/v1/content/${projectId}/packaging`),
+  reviewRetention: (projectId: string, script_text?: string, duration_seconds = 45) =>
+    request<Array<Record<string, unknown>>>(`/api/v1/content/${projectId}/retention/review`, {
+      method: "POST",
+      body: JSON.stringify({ script_text, duration_seconds }),
+    }),
+  getRetention: (projectId: string) =>
+    request<Array<Record<string, unknown>>>(`/api/v1/content/${projectId}/retention`),
+  repurposeProject: (projectId: string, platforms?: string[]) =>
+    request<Array<Record<string, unknown>>>(`/api/v1/content/${projectId}/repurpose`, {
+      method: "POST",
+      body: JSON.stringify({ platforms: platforms ?? ["youtube_shorts", "tiktok", "instagram_reels", "facebook_reels"] }),
+    }),
+  getGrowthOverview: () => request<Record<string, unknown>>("/api/v1/growth/overview"),
+  getGrowthVideos: () => request<Array<Record<string, unknown>>>("/api/v1/growth/videos"),
+  getGrowthReports: () => request<Record<string, unknown>>("/api/v1/growth/reports"),
+  syncGrowthAnalytics: (payload: { platform: string; manual_metrics?: Array<Record<string, unknown>> }) =>
+    request<Record<string, unknown>>("/api/v1/growth/analytics/sync", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getExperiments: () => request<Array<Record<string, unknown>>>("/api/v1/growth/experiments"),
+  createExperiment: (payload: {
+    hypothesis: string;
+    content_format: string;
+    audience: string;
+    variant: string;
+    measurement_period?: string;
+  }) =>
+    request<Record<string, unknown>>("/api/v1/growth/experiments", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getCommunityInsights: () => request<Array<Record<string, unknown>>>("/api/v1/community/insights"),
+  analyzeCommunity: (payload: { platform: string; project_id?: string; comments: string[] }) =>
+    request<Array<Record<string, unknown>>>("/api/v1/community/analyze", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };

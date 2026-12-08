@@ -9,6 +9,7 @@ from sqlalchemy.orm import joinedload
 from app.api.routes_auth import router as auth_router
 from app.api.routes_collaboration import router as collaboration_router
 from app.api.routes_distribution import router as distribution_router
+from app.api.routes_growth import router as growth_router
 from app.api.routes_office import router as office_router
 from app.api.routes_personal import router as personal_router
 from app.api.routes_production import router as production_router
@@ -17,6 +18,7 @@ from app.core.config import get_settings
 from app.core.database import Base, SessionLocal, engine
 from app.core.logging_config import setup_structured_logging
 from app.core.seed import seed_initial_data
+from app.models import growth_entities as _growth_entities  # noqa: F401
 from app.models.entities import OfficeAgent, ProductionJob
 from app.schemas.schemas import OfficeAgentOut, ProductionJobOut
 from app.websocket.manager import ws_manager
@@ -77,6 +79,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(office_router)
     app.include_router(collaboration_router)
+    app.include_router(growth_router)
     app.include_router(personal_router)
     app.include_router(production_router)
     app.include_router(distribution_router)

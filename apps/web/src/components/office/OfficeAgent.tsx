@@ -25,6 +25,10 @@ const DEPT_TINT_COLOR: Record<string, string> = {
   subtitles: "#a855f7",
   qa: "#f59e0b",
   distribution: "#ec4899",
+  trend_lab: "#06b6d4",
+  creative_strategy: "#f97316",
+  research_packaging: "#10b981",
+  growth_center: "#2563eb",
 };
 
 const LABEL_OFFSET_MAP: Record<string, [number, number, number]> = {
@@ -40,6 +44,16 @@ const LABEL_OFFSET_MAP: Record<string, [number, number, number]> = {
   "youtube-bot": [0.45, 1.98, -0.15],
   "instagram-bot": [-0.45, 1.68, 0.25],
   "facebook-bot": [0.42, 1.42, 0.28],
+  "content-repurposer": [0.0, 2.15, 0.0],
+  "trend-scout": [-0.25, 1.55, 0],
+  "audience-intel": [0.28, 1.85, 0],
+  "viral-strategist": [-0.25, 1.55, 0],
+  "hook-architect": [0.28, 1.85, 0],
+  "fact-checker": [-0.25, 1.55, 0],
+  "thumbnail-designer": [0.28, 1.85, 0],
+  "retention-editor": [-0.3, 1.52, -0.1],
+  "growth-analytics": [0.32, 1.88, -0.1],
+  "community-agent": [0.0, 1.58, 0.2],
 };
 
 function isTestEnv(): boolean {

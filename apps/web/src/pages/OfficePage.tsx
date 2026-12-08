@@ -1,5 +1,6 @@
 import React from "react";
 import { TeamChatPanel } from "../components/collaboration/TeamChatPanel";
+import { GrowthStudioDashboard } from "../components/growth/GrowthStudioDashboard";
 import { BottomControlPanel } from "../components/dashboard/BottomControlPanel";
 import { DepartmentPanel } from "../components/dashboard/DepartmentPanel";
 import { TopBar } from "../components/dashboard/TopBar";
@@ -20,6 +21,10 @@ const ROOM_SHORTCUTS: { id: string; label: string; focus: [number, number, numbe
   { id: "subtitles", label: "D · Subtitles", focus: [-3.35, 0.22, 2.05] },
   { id: "qa", label: "E · QA Room", focus: [1.02, 0.22, 2.05] },
   { id: "distribution", label: "F · Dist.", focus: [4.9, 0.22, 2.05] },
+  { id: "trend_lab", label: "G · Trends", focus: [9.4, 0.22, -2.25] },
+  { id: "creative_strategy", label: "H · Strategy", focus: [13.4, 0.22, -2.25] },
+  { id: "research_packaging", label: "I · Research", focus: [9.4, 0.22, 2.05] },
+  { id: "growth_center", label: "J · Growth", focus: [13.4, 0.22, 2.05] },
 ];
 
 export const OfficePage: React.FC = () => {
@@ -109,6 +114,7 @@ export const OfficePage: React.FC = () => {
       <DepartmentPanel />
       <JobDetailsPanel />
       <TeamChatPanel />
+      <GrowthStudioDashboard />
       <BottomControlPanel />
       <CreateJobModal />
       <OperatorAuthModal />

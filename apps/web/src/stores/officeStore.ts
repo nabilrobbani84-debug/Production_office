@@ -43,6 +43,7 @@ interface OfficeState {
   createJobModalOpen: boolean;
   settingsModalOpen: boolean;
   personalHubOpen: boolean;
+  growthDashboardOpen: boolean;
   activeDockTab: DockTab;
   dockExpanded: boolean;
   qaRequestInFlight: boolean;
@@ -94,6 +95,7 @@ interface OfficeState {
   setCreateJobModalOpen: (open: boolean) => void;
   setSettingsModalOpen: (open: boolean) => void;
   setPersonalHubOpen: (open: boolean) => void;
+  setGrowthDashboardOpen: (open: boolean) => void;
   setActiveDockTab: (tab: DockTab) => void;
   setDockExpanded: (expanded: boolean) => void;
   setQARequestInFlight: (loading: boolean) => void;
@@ -148,6 +150,7 @@ export const useOfficeStore = create<OfficeState>((set) => ({
   createJobModalOpen: false,
   settingsModalOpen: false,
   personalHubOpen: false,
+  growthDashboardOpen: false,
   activeDockTab: "queue",
   dockExpanded: true,
   qaRequestInFlight: false,
@@ -230,6 +233,7 @@ export const useOfficeStore = create<OfficeState>((set) => ({
   setCreateJobModalOpen: (createJobModalOpen) => set({ createJobModalOpen }),
   setSettingsModalOpen: (settingsModalOpen) => set({ settingsModalOpen }),
   setPersonalHubOpen: (personalHubOpen) => set({ personalHubOpen }),
+  setGrowthDashboardOpen: (growthDashboardOpen) => set({ growthDashboardOpen }),
   setActiveDockTab: (activeDockTab) => set({ activeDockTab, dockExpanded: true }),
   setDockExpanded: (dockExpanded) => set({ dockExpanded }),
   setQARequestInFlight: (qaRequestInFlight) => set({ qaRequestInFlight }),

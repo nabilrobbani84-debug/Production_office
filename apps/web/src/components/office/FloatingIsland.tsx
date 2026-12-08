@@ -24,10 +24,11 @@ const TREE_LAYOUT: [number, number, number, "oak" | "cypress", number][] = [
   [-9.2, -1.5, 1.25, "oak", 3.8],
   [-9.3, 1.6, 1.05, "cypress", 0.3],
   [-8.9, 4.3, 1.08, "oak", 5.1],
-  // East garden edge (scaled thoughtfully so cutaway rooms stay completely unobstructed)
-  [9.0, -3.5, 1.0, "cypress", 2.1],
-  [9.2, -0.5, 0.94, "oak", 4.6],
-  [8.9, 5.1, 0.92, "cypress", 1.2],
+  // East garden edge (moved east to frame the new Intelligence & Growth Wing Rooms G–J)
+  [16.6, -5.8, 1.04, "cypress", 2.1],
+  [16.9, -2.2, 0.98, "oak", 4.6],
+  [16.8, 2.0, 1.02, "cypress", 1.2],
+  [16.2, 5.4, 0.94, "oak", 3.4],
 ];
 
 const SHRUB_CLUSTERS: [number, number, number, number][] = [
@@ -225,14 +226,38 @@ export const FloatingIsland: React.FC = () => {
         />
       </mesh>
 
+      {/* East Intelligence & Growth Wing grass terrace extension (Rooms G–J) */}
+      <mesh position={[12.4, -0.17, 0]} receiveShadow>
+        <boxGeometry args={[10.8, 0.34, 17.4]} />
+        <meshStandardMaterial
+          color="#467a50"
+          roughness={0.9}
+          metalness={0.02}
+          {...grassMaps}
+        />
+      </mesh>
+
       {/* Architectural stone border coping along grass edge */}
       <mesh position={[0, -0.44, 0]} receiveShadow>
         <boxGeometry args={[21.1, 0.26, 17.1]} />
         <meshStandardMaterial color="#57473a" roughness={0.94} {...rockMaps} />
       </mesh>
+      <mesh position={[12.4, -0.44, 0]} receiveShadow>
+        <boxGeometry args={[10.5, 0.26, 17.1]} />
+        <meshStandardMaterial color="#57473a" roughness={0.94} {...rockMaps} />
+      </mesh>
 
       {/* Sculpted organic rocky floating-island cliff underside (CC0 rock_face PBR) */}
       <mesh geometry={cliffGeometry} position={[0, -2.55, 0]} receiveShadow>
+        <meshStandardMaterial
+          color="#555264"
+          roughness={0.93}
+          metalness={0.04}
+          {...rockMaps}
+        />
+      </mesh>
+      {/* East Wing sculpted cliff support */}
+      <mesh geometry={cliffGeometry} position={[11.2, -2.55, 0]} scale={[0.56, 0.96, 0.92]} receiveShadow>
         <meshStandardMaterial
           color="#555264"
           roughness={0.93}

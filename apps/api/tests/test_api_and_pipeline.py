@@ -28,7 +28,7 @@ def test_health_and_seeded_office(client: TestClient) -> None:
 
     depts = client.get("/api/v1/departments")
     assert depts.status_code == 200
-    assert len(depts.json()) == 6
+    assert len(depts.json()) == 10
 
     agents = client.get("/api/v1/agents")
     assert agents.status_code == 200
